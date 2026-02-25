@@ -12,6 +12,8 @@ voicechat     = "fabric-1.21.1-2.6.12"
 voicechat-api = "2.6.0"
 vmp           = "0.2.0+beta.7.172+1.21.1"
 c2me          = "0.3.0+alpha.0.362+1.21.1"
+servux        = "1.21-0.3.16"
+syncmatica    = "1.21-0.3.14-sakura.5"
 polymer       = "0.9.19+1.21.1"
 replay-studio = "3fdc6c42e3"
 
@@ -35,6 +37,8 @@ voicechat     = { module = "maven.modrinth:simple-voice-chat"    , version.ref =
 voicechat-api = { module = "de.maxhenkel.voicechat:voicechat-api", version.ref = "voicechat-api" }
 vmp           = { module = "maven.modrinth:vmp-fabric"           , version.ref = "vmp" }
 c2me          = { module = "maven.modrinth:c2me-fabric"          , version.ref = "c2me" }
+servux        = { module = "com.github.sakura-ryoko:servux"      , version.ref = "servux" }
+syncmatica    = { module = "com.github.sakura-ryoko:syncmatica"  , version.ref = "syncmatica" }
 polymer-core  = { module = "eu.pb4:polymer-core"                 , version.ref = "polymer" }
 
 [plugins]

@@ -5,6 +5,8 @@ import com.replaymod.replaystudio.studio.ReplayStudio
 import com.replaymod.replaystudio.util.Utils
 import me.senseiwells.replay.ServerReplay
 import me.senseiwells.replay.mixin.studio.ZipReplayFileAccessor
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
+import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 import org.apache.commons.lang3.mutable.MutableLong
 import java.io.File
 import java.io.OutputStream
@@ -37,7 +39,7 @@ class SizedZipReplayFile(
     fun getCompressedFileSize(executor: Executor = Executor(Runnable::run)): Long {
         // We basically write and count the entire zipped output stream
         val bytes = MutableLong()
-        ZipOutputStream(CounterOutputStream(OutputStream.nullOutputStream(), bytes)).use { out ->
+        ZipArchiveOutputStream(CounterOutputStream(OutputStream.nullOutputStream(), bytes)).use { out ->
             // Our zip file is not being written to, so this is fine to access async
             val zipFile = this.getZipFile()
             val changedEntries = this.getChangedEntries()
@@ -45,17 +47,18 @@ class SizedZipReplayFile(
             if (zipFile != null) {
                 for (entry in Collections.list(zipFile.entries())) {
                     if (!changedEntries.containsKey(entry.name) && !removedEntries.contains(entry.name)) {
-                        val copy = ZipEntry(entry)
+                        val copy = ZipArchiveEntry(entry)
                         copy.setCompressedSize(-1)
-                        out.putNextEntry(copy)
+                        out.putArchiveEntry(copy)
                         Utils.copy(zipFile.getInputStream(copy), out)
+                        out.closeArchiveEntry()
                     }
                 }
             }
 
             val futures = ArrayList<Pair<File, CompletableFuture<Void>>>(changedEntries.size)
             for ((key, value) in changedEntries) {
-                out.putNextEntry(ZipEntry(key))
+                out.putArchiveEntry(ZipArchiveEntry(key))
                 // Writing to our output stream is slow (since we are compressing)
                 // So, we want to copy the file into a temporary file (to be thread safe)
                 // then from there we can compress it...

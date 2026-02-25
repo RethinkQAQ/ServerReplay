@@ -19,6 +19,7 @@ data class FlashbackMeta(
     @EncodeDefault(Mode.ALWAYS)
     val name: String = DateTimeUtils.getFormattedDate(),
     @EncodeDefault(Mode.ALWAYS)
+    @SerialName("version_string")
     val version: String = SharedConstants.getCurrentVersion().name,
     @SerialName("world_name")
     @EncodeDefault(Mode.ALWAYS)

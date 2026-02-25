@@ -50,11 +50,14 @@ dependencies {
     modCompileOnly(libs.carpet)
     modCompileOnly(libs.vmp)
     modCompileOnly(explosion.fabric(libs.c2me))
+    modCompileOnly(libs.servux)
+    modCompileOnly(libs.syncmatica)
     modCompileOnly(libs.voicechat)
     modCompileOnly(libs.polymer.core)
     compileOnly(libs.voicechat.api)
 
-    // 直接使用implementation而不是shade
+    implementation("org.apache.commons:commons-compress:1.26.0")
+
     implementation(libs.replay.studio.get())
     includeModImplementation(libs.permissions) {
         exclude(libs.fabric.api.get().group)

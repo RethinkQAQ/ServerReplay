@@ -1,5 +1,7 @@
 package me.senseiwells.replay.util
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
+import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -10,8 +12,6 @@ import java.util.*
 import java.util.regex.Pattern
 import java.util.stream.Stream
 import java.util.zip.Deflater
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.io.path.*
 import kotlin.math.abs
 
@@ -83,13 +83,13 @@ object FileUtils {
 
     @OptIn(ExperimentalPathApi::class)
     fun zip(source: Path, file: Path) {
-        ZipOutputStream(file.outputStream()).use { out ->
-            out.setLevel(Deflater.BEST_SPEED)
+        ZipArchiveOutputStream(file.outputStream()).use { out ->
+            out.setLevel(Deflater.DEFLATED)
             for (path in source.walk()) {
-                val entry = ZipEntry(source.relativize(path).toString())
-                out.putNextEntry(entry)
+                val entry = ZipArchiveEntry(source.relativize(path).toString())
+                out.putArchiveEntry(entry)
                 Files.copy(path, out)
-                out.closeEntry()
+                out.closeArchiveEntry()
             }
         }
     }

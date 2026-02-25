@@ -27,11 +27,16 @@ public class RaidMixin {
 
 	@Shadow @Final private ServerBossEvent raidEvent;
 
+	@Shadow
+	@Final
+	private ServerLevel level;
+
 	@Inject(
 		method = "updatePlayers",
 		at = @At("TAIL")
 	)
-	private void onUpdate(ServerLevel level, CallbackInfo ci) {
+	private void onUpdate(CallbackInfo ci) {
+		ServerLevel level = this.level;
 		int raidRange = 96;
 		int centerX = this.center.getX();
 		int centerY = this.center.getY();
@@ -48,7 +53,7 @@ public class RaidMixin {
 		method = "playSound",
 		at = @At("TAIL")
 	)
-	private void onPlayerSound(ServerLevel level, BlockPos pos, CallbackInfo ci, @Local(ordinal = 0) long seed) {
+	private void onPlayerSound(BlockPos pos, CallbackInfo ci, @Local(ordinal = 0) long seed) {
 		Collection<ChunkRecorder> recorders = ((ChunkRecordable) this.raidEvent).getRecorders();
 		if (!recorders.isEmpty()) {
 			ClientboundSoundPacket packet = new ClientboundSoundPacket(
