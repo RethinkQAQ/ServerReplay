@@ -7,6 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import me.senseiwells.replay.ServerReplay
 import me.senseiwells.replay.config.serialization.UUIDSerializer
+import me.senseiwells.replay.util.DateTimeUtils
 import net.minecraft.SharedConstants
 import java.util.*
 
@@ -16,7 +17,7 @@ data class FlashbackMeta(
     @Serializable(UUIDSerializer::class)
     val uuid: UUID = UUID.randomUUID(),
     @EncodeDefault(Mode.ALWAYS)
-    val name: String = "Unnamed",
+    val name: String = DateTimeUtils.getFormattedDate(),
     @EncodeDefault(Mode.ALWAYS)
     val version: String = SharedConstants.getCurrentVersion().name,
     @SerialName("world_name")

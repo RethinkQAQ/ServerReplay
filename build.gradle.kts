@@ -7,13 +7,14 @@ plugins {
     kotlin("plugin.serialization").version(jvmVersion)
     alias(libs.plugins.fabric.loom)
     alias(libs.plugins.mod.publish)
-    alias(libs.plugins.shadow)
+    // 移除了shadow插件
     alias(libs.plugins.explosion)
     `maven-publish`
     java
 }
 
-val shade: Configuration by configurations.creating
+// 移除了shade配置
+// val shade: Configuration by configurations.creating
 
 repositories {
     maven("https://maven.parchmentmc.org/")
@@ -53,7 +54,8 @@ dependencies {
     modCompileOnly(libs.polymer.core)
     compileOnly(libs.voicechat.api)
 
-    shade(implementation(libs.replay.studio.get())!!)
+    // 直接使用implementation而不是shade
+    implementation(libs.replay.studio.get())
     includeModImplementation(libs.permissions) {
         exclude(libs.fabric.api.get().group)
     }
@@ -85,31 +87,12 @@ tasks {
         }
     }
 
+    // 移除了remapJar对shadowJar的依赖
     remapJar {
-        inputFile.set(shadowJar.get().archiveFile)
+        // 不再需要设置inputFile
     }
 
-    shadowJar {
-        destinationDirectory.set(File("./build/devlibs"))
-        isZip64 = true
-
-        from("LICENSE")
-
-        // For compatability with viaversion
-        relocate("assets/viaversion", "assets/replay-viaversion")
-
-        relocate("com.github.steveice10.netty", "io.netty")
-        exclude("com/github/steveice10/netty/**")
-
-        exclude("it/unimi/dsi/**")
-        exclude("org/apache/commons/**")
-        exclude("org/xbill/DNS/**")
-        exclude("com/google/**")
-
-        configurations = listOf(shade)
-
-        archiveClassifier = "shaded"
-    }
+    // 完全移除了shadowJar任务
 
     publishMods {
         file = remapJar.get().archiveFile
