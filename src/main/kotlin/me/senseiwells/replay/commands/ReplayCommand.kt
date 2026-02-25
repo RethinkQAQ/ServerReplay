@@ -9,7 +9,6 @@ import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.suggestion.SuggestionProvider
 import me.lucko.fabric.api.permissions.v0.Permissions
 import me.senseiwells.replay.ServerReplay
-import me.senseiwells.replay.http.DownloadReplaysHttpInjector
 import me.senseiwells.replay.recorder.ReplayRecorder
 import me.senseiwells.replay.recorder.chunk.ChunkArea
 import me.senseiwells.replay.recorder.chunk.ChunkRecorder
@@ -153,24 +152,6 @@ object ReplayCommand {
                         Commands.argument("area", StringArgumentType.string()).suggests(this.suggestSavedChunkArea()).then(
                             Commands.argument("replay", StringArgumentType.string()).suggests(this.suggestSavedChunkReplayName()).executes {
                                 this.viewReplay(it, false)
-                            }
-                        )
-                    )
-                )
-            ).then(
-                Commands.literal("download").then(
-                    Commands.literal("players").then(
-                        Commands.argument("name", StringArgumentType.string()).suggests(this.suggestSavedPlayerName()).then(
-                            Commands.argument("replay", StringArgumentType.string()).suggests(this.suggestSavedPlayerReplayName()).executes {
-                                this.downloadReplay(it, true)
-                            }
-                        )
-                    )
-                ).then(
-                    Commands.literal("chunks").then(
-                        Commands.argument("area", StringArgumentType.string()).suggests(this.suggestSavedChunkArea()).then(
-                            Commands.argument("replay", StringArgumentType.string()).suggests(this.suggestSavedChunkReplayName()).executes {
-                                this.downloadReplay(it, false)
                             }
                         )
                     )
@@ -432,37 +413,6 @@ object ReplayCommand {
 
         context.source.sendFailure(Component.literal("Failed to view replay, file $replayName doesn't exist!"))
         return 0
-    }
-
-    private fun downloadReplay(
-        context: CommandContext<CommandSourceStack>,
-        isPlayer: Boolean
-    ): Int {
-        if (!ServerReplay.config.allowDownloadingReplays) {
-            context.source.sendFailure(
-                Component.literal("Downloading replays is disabled, you must enable it in the config")
-            )
-            return 0
-        }
-
-        val root = if (isPlayer) {
-            val name = StringArgumentType.getString(context, "name")
-            "player/${URLEncoder.encode(name, StandardCharsets.UTF_8)}"
-        } else {
-            val area = StringArgumentType.getString(context, "area")
-            "chunk/${URLEncoder.encode(area, StandardCharsets.UTF_8)}"
-        }
-
-        val name = StringArgumentType.getString(context, "replay")
-        val path = "$root/${URLEncoder.encode(name, StandardCharsets.UTF_8)}.mcpr"
-
-        val url = DownloadReplaysHttpInjector.createUrl(context.source.server, path)
-        val here = Component.literal("[here]")
-            .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
-            .withStyle { it.withClickEvent(ClickEvent.OpenUrl(URI.create(url))) }
-        val message = Component.literal("You can download the replay ").append(here)
-        context.source.sendSystemMessage(message)
-        return 1
     }
 
     private fun addPlayerMarker(

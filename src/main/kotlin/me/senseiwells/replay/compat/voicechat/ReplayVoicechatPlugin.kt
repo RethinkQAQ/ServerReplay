@@ -10,6 +10,7 @@ import de.maxhenkel.voicechat.api.opus.OpusDecoder
 import de.maxhenkel.voicechat.api.packets.SoundPacket
 import de.maxhenkel.voicechat.net.*
 import de.maxhenkel.voicechat.plugins.impl.VolumeCategoryImpl
+import de.maxhenkel.voicechat.voice.common.Secret
 import me.senseiwells.replay.ServerReplay
 import me.senseiwells.replay.api.ServerReplayPlugin
 import me.senseiwells.replay.api.ServerReplayPluginManager
@@ -142,7 +143,7 @@ object ReplayVoicechatPlugin: VoicechatPlugin, ServerReplayPlugin {
             }
         }
 
-        server.execute {
+        server?.execute {
             val playerRecorder = PlayerRecorders.get(player)
             if (playerRecorder != null) {
                 val packet = if (!inGroup) {
@@ -252,7 +253,7 @@ object ReplayVoicechatPlugin: VoicechatPlugin, ServerReplayPlugin {
         if (server != null) {
             val player = recorder.getDummyPlayer()
             // The chunks aren't sending any voice data so doesn't need a secret
-            val packet = SecretPacket(player, Util.NIL_UUID, server.port, Voicechat.SERVER_CONFIG)
+            val packet = SecretPacket(player, Secret.fromBytes(ByteArray(0)), server.port, Voicechat.SERVER_CONFIG)
             recorder.record(packet.toClientboundPacket())
         }
     }
@@ -260,7 +261,7 @@ object ReplayVoicechatPlugin: VoicechatPlugin, ServerReplayPlugin {
     private fun recordAdditionalPackets(recorder: ReplayRecorder) {
         val server = Voicechat.SERVER.server
         if (server != null) {
-            val states = server.playerStateManager.states.associateBy { it.uuid }
+            val states = server.playerStateManager.states
             recorder.record(PlayerStatesPacket(states).toClientboundPacket())
             for (group in server.groupManager.groups.values) {
                 recorder.record(AddGroupPacket(group.toClientGroup()).toClientboundPacket())

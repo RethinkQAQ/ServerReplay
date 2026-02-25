@@ -44,22 +44,20 @@ object ReplayOptimizerUtils {
         ClientboundTransferPacket::class.java,
         ClientboundCustomReportDetailsPacket::class.java,
         ClientboundServerLinksPacket::class.java,
-        ClientboundRecipeBookAddPacket::class.java,
-        ClientboundRecipeBookRemovePacket::class.java,
-        ClientboundRecipeBookSettingsPacket::class.java,
+        ClientboundRecipePacket::class.java,
         ClientboundPlayerCombatEndPacket::class.java,
         ClientboundPlayerCombatEnterPacket::class.java,
         ClientboundPlayerCombatKillPacket::class.java,
         ClientboundSetCameraPacket::class.java,
-        ClientboundSetCursorItemPacket::class.java,
+        ClientboundSetCarriedItemPacket::class.java,
         ClientboundPlaceGhostRecipePacket::class.java,
         ClientboundTagQueryPacket::class.java,
         ClientboundMerchantOffersPacket::class.java,
         ClientboundChunkBatchStartPacket::class.java,
         ClientboundChunkBatchFinishedPacket::class.java,
-        ClientboundClearDialogPacket::class.java,
-        ClientboundShowDialogPacket::class.java,
-        ClientboundTrackedWaypointPacket::class.java
+//        ClientboundClearDialogPacket::class.java,
+//        ClientboundShowDialogPacket::class.java,
+//        ClientboundTrackedWaypointPacket::class.java
     )
     // Set of all chat related packs
     private val CHAT = setOf<Class<out Packet<*>>>(

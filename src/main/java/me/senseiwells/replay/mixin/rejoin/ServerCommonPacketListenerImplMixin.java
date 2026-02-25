@@ -2,6 +2,7 @@ package me.senseiwells.replay.mixin.rejoin;
 
 import io.netty.channel.ChannelFutureListener;
 import me.senseiwells.replay.ducks.PackTracker;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
@@ -25,12 +26,12 @@ public class ServerCommonPacketListenerImplMixin implements PackTracker {
 	@Unique private final Map<UUID, ClientboundResourcePackPushPacket> replay$packs = new ConcurrentHashMap<>();
 
 	@Inject(
-		method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
+		method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
 		at = @At("HEAD")
 	)
 	private void onSendPacket(
 		Packet<?> packet,
-		ChannelFutureListener sendListener,
+		PacketSendListener listener,
 		CallbackInfo ci
 	) {
 		if (packet instanceof ClientboundResourcePackPushPacket resources) {

@@ -7,8 +7,10 @@ import me.senseiwells.replay.recorder.player.PlayerRecorder;
 import me.senseiwells.replay.recorder.player.PlayerRecorders;
 import me.senseiwells.replay.viewer.ReplayViewer;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,10 +24,10 @@ public abstract class ServerCommonPacketListenerImplMixin {
 	@Shadow protected abstract GameProfile playerProfile();
 
 	@Inject(
-		method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
+		method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
 		at = @At("HEAD")
 	)
-	private void onPacket(Packet<?> packet, ChannelFutureListener sendListener, CallbackInfo ci) {
+	private void onPacket(Packet<?> packet, @Nullable PacketSendListener listener, CallbackInfo ci) {
 		PlayerRecorder recorder = PlayerRecorders.getByUUID(this.playerProfile().getId());
 		if (recorder != null) {
 			recorder.record(packet);

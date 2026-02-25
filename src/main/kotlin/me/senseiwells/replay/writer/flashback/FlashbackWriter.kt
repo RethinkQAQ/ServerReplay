@@ -302,7 +302,7 @@ class FlashbackWriter(
             ClientboundTickingStepPacket::class.java,
             ClientboundTickingStatePacket::class.java,
             ClientboundPlayerPositionPacket::class.java,
-            ClientboundMoveMinecartPacket::class.java,
+//            ClientboundMoveMinecartPacket::class.java,
 
             ClientboundForgetLevelChunkPacket::class.java,
             ClientboundDeleteChatPacket::class.java

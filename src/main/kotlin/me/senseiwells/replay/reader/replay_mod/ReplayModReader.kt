@@ -10,7 +10,6 @@ import com.replaymod.replaystudio.protocol.PacketTypeRegistry
 import com.replaymod.replaystudio.replay.ZipReplayFile
 import com.replaymod.replaystudio.studio.ReplayStudio
 import me.senseiwells.replay.ServerReplay
-import me.senseiwells.replay.http.DownloadPacksHttpInjector
 import me.senseiwells.replay.reader.ReplayPacketData
 import me.senseiwells.replay.reader.ReplayReader
 import me.senseiwells.replay.util.ReplayMarker
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.Vec2
 import net.minecraft.world.phys.Vec3
 import java.io.IOException
 import java.io.InputStream
+import java.net.URI
 import java.nio.file.Path
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -108,8 +108,7 @@ class ReplayModReader(
                 ServerReplay.logger.error("Unknown replay resource pack index, $request for replay ${this.path}")
                 return packet
             }
-            val url = DownloadPacksHttpInjector.createUrl(this.viewer, hash)
-            return ClientboundResourcePackPushPacket(packet.id, url, "", packet.required, packet.prompt)
+            return ClientboundResourcePackPushPacket(packet.id, "", "", packet.required, packet.prompt)
         }
         return packet
     }

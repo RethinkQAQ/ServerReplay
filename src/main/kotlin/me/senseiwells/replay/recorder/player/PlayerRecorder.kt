@@ -48,7 +48,7 @@ class PlayerRecorder internal constructor(
      * The level that the player is currently in.
      */
     override val level: ServerLevel
-        get() = this.player?.level() ?: this.server.overworld()
+        get() = this.player?.level() as? ServerLevel ?: this.server.overworld()
 
     /**
      * The current position of the player.

@@ -3,6 +3,7 @@ package me.senseiwells.replay.recorder.rejoin
 import io.netty.channel.ChannelFutureListener
 import me.senseiwells.replay.ServerReplay
 import net.minecraft.network.Connection
+import net.minecraft.network.PacketSendListener
 import net.minecraft.network.protocol.Packet
 import net.minecraft.server.network.CommonListenerCookie
 import net.minecraft.server.network.ServerGamePacketListenerImpl
@@ -17,7 +18,7 @@ class RejoinGamePacketListener(
     private val replay: RejoinedReplayPlayer
         get() = this.player as RejoinedReplayPlayer
 
-    override fun send(packet: Packet<*>, sendListener: ChannelFutureListener?) {
+    override fun send(packet: Packet<*>, listener: PacketSendListener?) {
         try {
             this.replay.recorder.record(packet)
         } catch (e: Exception) {

@@ -5,6 +5,7 @@ import me.senseiwells.replay.ducks.ReplayViewable;
 import me.senseiwells.replay.viewer.ReplayViewer;
 import me.senseiwells.replay.viewer.ReplayViewerPackets;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.LastSeenMessagesValidator;
 import net.minecraft.network.chat.RemoteChatSession;
 import net.minecraft.network.protocol.Packet;
@@ -31,7 +32,6 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 	@Nullable
 	private RemoteChatSession chatSession;
 
-	@Shadow private int nextChatIndex;
 	@Unique
 	private ReplayViewer replay$viewer = null;
 
@@ -51,51 +51,50 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 	}
 
 	@Inject(
-		method = {
-			"handleAnimate",
-			"handleClientCommand",
-			"handleContainerButtonClick",
-			"handleContainerClick",
-			"handlePlaceRecipe",
-			"handleContainerClose",
-			"handleInteract",
-			"handleMovePlayer",
-			"handlePlayerAbilities",
-			"handlePlayerAction",
-			"handlePlayerCommand",
-			"handlePlayerInput",
-			"handleSetCarriedItem",
-			"handleSetCreativeModeSlot",
-			"handleSignUpdate",
-			"handleUseItemOn",
-			"handleUseItem",
-			"handleTeleportToEntityPacket",
-			"handlePaddleBoat",
-			"handleMoveVehicle",
-			"handleAcceptTeleportPacket",
-			"handleRecipeBookSeenRecipePacket",
-			"handleRecipeBookChangeSettingsPacket",
-			"handleSeenAdvancements",
-			"handleCustomCommandSuggestions",
-			"handleSetCommandBlock",
-			"handleSetCommandMinecart",
-			"handlePickItemFromBlock",
-			"handlePickItemFromEntity",
-			"handleRenameItem",
-			"handleSetBeaconPacket",
-			"handleSetStructureBlock",
-			"handleSelectTrade",
-			"handleEditBook",
-			"handleEntityTagQuery",
-			"handleContainerSlotStateChanged",
-			"handleBlockEntityTagQuery",
-			"handleSetJigsawBlock",
-			"handleJigsawGenerate",
-			"handleChangeDifficulty",
-			"handleLockDifficulty",
-			"handleChatSessionUpdate",
-			"handleChunkBatchReceived"
-		},
+			method = {
+					"handleAnimate",
+					"handleClientCommand",
+					"handleContainerButtonClick",
+					"handleContainerClick",
+					"handlePlaceRecipe",
+					"handleContainerClose",
+					"handleInteract",
+					"handleMovePlayer",
+					"handlePlayerAbilities",
+					"handlePlayerAction",
+					"handlePlayerCommand",
+					"handlePlayerInput",
+					"handleSetCarriedItem",
+					"handleSetCreativeModeSlot",
+					"handleSignUpdate",
+					"handleUseItemOn",
+					"handleUseItem",
+					"handleTeleportToEntityPacket",
+					"handlePaddleBoat",
+					"handleMoveVehicle",
+					"handleAcceptTeleportPacket",
+					"handleRecipeBookSeenRecipePacket",
+					"handleRecipeBookChangeSettingsPacket",
+					"handleSeenAdvancements",
+					"handleCustomCommandSuggestions",
+					"handleSetCommandBlock",
+					"handleSetCommandMinecart",
+					"handlePickItem",
+					"handleRenameItem",
+					"handleSetBeaconPacket",
+					"handleSetStructureBlock",
+					"handleSelectTrade",
+					"handleEditBook",
+					"handleEntityTagQuery",
+					"handleContainerSlotStateChanged",
+					"handleBlockEntityTagQuery",
+					"handleSetJigsawBlock",
+					"handleJigsawGenerate",
+					"handleChangeDifficulty",
+					"handleLockDifficulty",
+					"handleChatSessionUpdate",
+					"handleChunkBatchReceived"
+			},
 		at = @At(
 			value = "INVOKE",
 			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V",
@@ -137,7 +136,6 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 	@Override
 	public void replay$stopViewingReplay() {
 		if (this.replay$viewer != null) {
-			this.nextChatIndex = 0;
 			this.lastSeenMessages = new LastSeenMessagesValidator(20);
 			this.replay$viewer = null;
 			// Reset chat session
@@ -156,7 +154,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 	}
 
 	@Override
-	public void send(Packet<?> packet, @Nullable ChannelFutureListener sendListener) {
+	public void send(Packet<?> packet, @Nullable PacketSendListener sendListener) {
 		if (this.replay$viewer == null || ReplayViewerPackets.clientboundBypass(packet)) {
 			super.send(packet, sendListener);
 		}

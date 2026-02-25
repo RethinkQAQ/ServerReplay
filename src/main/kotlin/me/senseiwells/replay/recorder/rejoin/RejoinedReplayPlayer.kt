@@ -6,6 +6,7 @@ import me.senseiwells.replay.viewer.ReplayViewerUtils
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket
 import net.minecraft.network.protocol.game.*
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.CommonListenerCookie
 import net.minecraft.server.network.ServerGamePacketListenerImpl
@@ -18,7 +19,7 @@ import java.util.*
 class RejoinedReplayPlayer private constructor(
     val original: ServerPlayer,
     val recorder: ReplayRecorder
-): ServerPlayer(original.server!!, original.level(), original.gameProfile, original.clientInformation()) {
+): ServerPlayer(original.server!!, original.level() as? ServerLevel, original.gameProfile, original.clientInformation()) {
     init {
         this.id = this.original.id
     }
@@ -64,29 +65,29 @@ class RejoinedReplayPlayer private constructor(
             shouldHidePlayer: (ServerPlayer) -> Boolean = { false }
         ) {
             val server = player.level().server
-            val players = server.playerList
+            val players = server?.playerList
             val level = player.level()
             val levelData = level.levelData
             val rules = level.gameRules
             listener.send(ClientboundLoginPacket(
                 player.id,
                 levelData.isHardcore,
-                server.levelKeys(),
-                players.maxPlayers,
+                server!!.levelKeys(),
+                players!!.maxPlayers,
                 players.viewDistance,
                 players.simulationDistance,
                 rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO),
                 !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN),
                 rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING),
-                player.createCommonSpawnInfo(level),
+                player.createCommonSpawnInfo(level as ServerLevel),
                 false
             ))
             afterLogin()
 
             listener.send(ClientboundChangeDifficultyPacket(levelData.difficulty, levelData.isDifficultyLocked))
             listener.send(ClientboundPlayerAbilitiesPacket(player.abilities))
-            listener.send(ClientboundSetHeldSlotPacket(player.inventory.selectedSlot))
-            listener.send(ClientboundUpdateRecipesPacket(server.recipeManager.synchronizedItemProperties, server.recipeManager.synchronizedStonecutterRecipes))
+            listener.send(ClientboundSetCarriedItemPacket(player.inventory.selected))
+            listener.send(ClientboundUpdateRecipesPacket(server.recipeManager.recipes))
             players.sendPlayerPermissionLevel(player)
 
             player.recipeBook.sendInitialRecipeBook(player)
@@ -129,8 +130,6 @@ class RejoinedReplayPlayer private constructor(
                         0,
                         unique.gameMode.gameModeForPlayer,
                         null,
-                        unique.isModelPartShown(PlayerModelPart.HAT),
-                        0,
                         null
                     ))
                 }

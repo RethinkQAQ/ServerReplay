@@ -4,6 +4,7 @@ import io.netty.channel.ChannelFutureListener
 import me.senseiwells.replay.ServerReplay
 import me.senseiwells.replay.mixin.rejoin.ServerConfigurationPacketListenerImplAccessor
 import net.minecraft.network.Connection
+import net.minecraft.network.PacketSendListener
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.common.ServerboundPongPacket
 import net.minecraft.server.network.CommonListenerCookie
@@ -47,7 +48,7 @@ class RejoinConfigurationPacketListener(
         }
     }
 
-    override fun send(packet: Packet<*>, sendListener: ChannelFutureListener?) {
+    override fun send(packet: Packet<*>, listener: PacketSendListener?) {
         try {
             this.replay.recorder.record(packet)
         } catch (e: Exception) {

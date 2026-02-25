@@ -23,20 +23,13 @@ import java.util.function.Consumer;
 @Mixin(ServerEntity.class)
 public class ServerEntityMixin {
 	@Shadow @Mutable @Final private Consumer<Packet<?>> broadcast;
-	@Shadow @Mutable @Final private BiConsumer<Packet<?>, List<UUID>> broadcastWithIgnore;
 
 	@Inject(
 		method = "<init>",
 		at = @At("TAIL")
 	)
 	private void onInit(
-		ServerLevel level,
-		Entity entity,
-		int updateInterval,
-		boolean trackDelta,
-		Consumer<Packet<?>> broadcast,
-		BiConsumer<Packet<?>, List<UUID>> broadcastWithIgnore,
-		CallbackInfo ci
+			ServerLevel level, Entity entity, int updateInterval, boolean trackDelta, Consumer broadcast, CallbackInfo ci
 	) {
 		// I previously had this ModifyArg into TrackedEntity<init>
 		// into ServerEntity<init>; however, polymer redirects this
@@ -51,16 +44,6 @@ public class ServerEntityMixin {
 					recorder.record(packet);
 				}
 				original.accept(packet);
-			};
-			BiConsumer<Packet<?>, List<UUID>> ignorable =  this.broadcastWithIgnore;
-			this.broadcastWithIgnore = (packet, uuids) -> {
-				if (!uuids.contains(uuid)) {
-					PlayerRecorder recorder = PlayerRecorders.getByUUID(uuid);
-					if (recorder != null) {
-						recorder.record(packet);
-					}
-				}
-				ignorable.accept(packet, uuids);
 			};
 		}
 	}

@@ -4,8 +4,6 @@ import me.senseiwells.replay.api.ServerReplayPluginManager
 import me.senseiwells.replay.commands.PackCommand
 import me.senseiwells.replay.commands.ReplayCommand
 import me.senseiwells.replay.config.ReplayConfig
-import me.senseiwells.replay.http.DownloadPacksHttpInjector
-import me.senseiwells.replay.http.DownloadReplaysHttpInjector
 import me.senseiwells.replay.recorder.ReplayRecorder
 import me.senseiwells.replay.recorder.chunk.ChunkRecorder
 import me.senseiwells.replay.recorder.chunk.ChunkRecorders
@@ -20,7 +18,6 @@ import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.ModContainer
 import net.fabricmc.loader.api.metadata.ModOrigin
 import net.fabricmc.loader.impl.metadata.AbstractModMetadata
-import net.mcbrawls.inject.fabric.InjectFabric
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
 import org.slf4j.Logger
@@ -43,9 +40,6 @@ object ServerReplay: ModInitializer {
 
     override fun onInitialize() {
         this.update { ReplayConfig.read() }
-
-        InjectFabric.INSTANCE.registerInjector(DownloadPacksHttpInjector)
-        InjectFabric.INSTANCE.registerInjector(DownloadReplaysHttpInjector)
 
         ServerReplayPluginManager.loadPlugins()
 

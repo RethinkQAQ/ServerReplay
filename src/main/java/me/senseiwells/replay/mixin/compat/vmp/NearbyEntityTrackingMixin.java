@@ -27,8 +27,7 @@ public class NearbyEntityTrackingMixin {
         @Local ServerPlayer player,
         @Local boolean positionUpdated
     ) {
-        if (positionUpdated) {
-            ServerLevel level = player.level();
+        if (positionUpdated && player.level() instanceof ServerLevel level) {
             ChunkMap map = level.getChunkSource().chunkMap;
             ChunkMap.TrackedEntity tracked = ((ChunkMapAccessor) map).getEntityMap().get(player.getId());
             ChunkRecorders.updateRecordable((ChunkRecordable) tracked, level.dimension(), player.chunkPosition());

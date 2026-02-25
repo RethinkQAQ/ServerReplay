@@ -16,15 +16,14 @@ import me.senseiwells.replay.writer.flashback.EntityMovement
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.ConnectionProtocol
+import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.protocol.configuration.ConfigurationProtocols
 import net.minecraft.network.protocol.game.*
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.PositionMoveRotation
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.phys.Vec2
-import net.minecraft.world.phys.Vec3
 import java.io.InputStream
 import java.nio.file.FileSystems
 import java.nio.file.Path
@@ -155,16 +154,16 @@ class FlashbackReader(
         if (packet is ClientboundRespawnPacket) {
             this.respawned = true
         }
-        if (packet is ClientboundEntityPositionSyncPacket && packet.id == this.player) {
-            val position = packet.values.position
-            this.updateChunkCacheCenter(position.x, position.y, position.z, consumer)
-            val teleport = ClientboundPlayerPositionPacket(-1, packet.values, setOf())
-            consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, teleport, this.tickAsDuration))
-            if (this.respawned) {
-                this.respawned = false
-                this.viewer.markForTeleportation()
-            }
-        }
+//        if (packet is ClientboundEntityPositionSyncPacket && packet.id == this.player) {
+//            val position = packet.values.position
+//            this.updateChunkCacheCenter(position.x, position.y, position.z, consumer)
+//            val teleport = ClientboundPlayerPositionPacket(-1, packet.values, setOf())
+//            consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, teleport, this.tickAsDuration))
+//            if (this.respawned) {
+//                this.respawned = false
+//                this.viewer.markForTeleportation()
+//            }
+//        }
 
         consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, packet, this.tickAsDuration))
     }
@@ -209,17 +208,27 @@ class FlashbackReader(
             val deltas = buffer.readVarInt()
             for (j in 0..<deltas) {
                 val movement = EntityMovement.read(buffer)
-                val packet = ClientboundTeleportEntityPacket(
+                /*val packet = ClientboundTeleportEntityPacket(
                     movement.id,
                     PositionMoveRotation(movement.position, Vec3.ZERO, movement.rotation.y, movement.rotation.x),
                     setOf(),
                     movement.onGround
-                )
+                )*/
+                val friendlyByteBuf = FriendlyByteBuf(Unpooled.buffer())
+                friendlyByteBuf.writeVarInt(movement.id)
+                friendlyByteBuf.writeDouble(movement.position.x)
+                friendlyByteBuf.writeDouble(movement.position.y)
+                friendlyByteBuf.writeDouble(movement.position.z)
+                friendlyByteBuf.writeFloat(movement.rotation.y)
+                friendlyByteBuf.writeFloat(movement.rotation.x)
+                friendlyByteBuf.writeBoolean(movement.onGround)
+                val packet = ClientboundTeleportEntityPacket(friendlyByteBuf)
                 consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, packet, this.tickAsDuration))
                 if (movement.id != this.player) {
                     continue
                 }
-                val position = ClientboundPlayerPositionPacket(-1, packet.change, setOf())
+//                val position = ClientboundPlayerPositionPacket(-1, packet.change, setOf())
+                val position = ClientboundPlayerPositionPacket(movement.position.x, movement.position.y, movement.position.z, movement.rotation.y, movement.rotation.x, setOf(), -1)
                 consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, position, this.tickAsDuration))
                 this.updateChunkCacheCenter(movement.position.x, movement.position.y, movement.position.z, consumer)
             }
