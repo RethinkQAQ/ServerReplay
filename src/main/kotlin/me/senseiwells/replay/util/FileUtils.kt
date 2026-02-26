@@ -84,7 +84,7 @@ object FileUtils {
     @OptIn(ExperimentalPathApi::class)
     fun zip(source: Path, file: Path) {
         ZipArchiveOutputStream(file.outputStream()).use { out ->
-            out.setLevel(Deflater.DEFLATED)
+            out.setLevel(Deflater.DEFAULT_COMPRESSION)
             for (path in source.walk()) {
                 val entry = ZipArchiveEntry(source.relativize(path).toString())
                 out.putArchiveEntry(entry)

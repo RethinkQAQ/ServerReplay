@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import me.senseiwells.replay.ServerReplay
 import me.senseiwells.replay.util.flashback.FlashbackAction
 import me.senseiwells.replay.util.flashback.FlashbackIO
 import me.senseiwells.replay.util.flashback.FlashbackMeta
@@ -108,10 +109,14 @@ class FlashbackChunkedReader(
 
         val size = this.buffer.readInt()
         val slice = this.buffer.readSlice(size)
-        consumer.invoke(action, RegistryFriendlyByteBuf(slice, this.access))
+        val sliceBuffer = RegistryFriendlyByteBuf(slice, this.access)
+        consumer.invoke(action, sliceBuffer)
 
-        if (slice.readerIndex() < slice.writerIndex()) {
-            throw IllegalStateException("Action ${action.id} wasn't processed correctly")
+        val unreadBytes = sliceBuffer.writerIndex() - sliceBuffer.readerIndex()
+
+        if (unreadBytes > 0) {
+            ServerReplay.logger.warn("Action ${action.id} had $unreadBytes unread bytes, continuing...")
+            sliceBuffer.skipBytes(unreadBytes)
         }
     }
 

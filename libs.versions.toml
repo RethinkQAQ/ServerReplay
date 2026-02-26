@@ -2,7 +2,7 @@
 minecraft     = "1.21.1"
 fabric-loader = "0.18.4"
 parchment     = "1.21.1:2024.11.17"
-fabric-api    = "0.116.8+1.21.1"
+fabric-api    = "0.103.0+1.21.1"
 fabric-kotlin = "1.13.9+kotlin.2.3.10"
 permissions   = "0.3.1"
 
@@ -15,12 +15,12 @@ c2me          = "0.3.0+alpha.0.362+1.21.1"
 servux        = "1.21-0.3.16"
 syncmatica    = "1.21-0.3.14-sakura.5"
 polymer       = "0.9.19+1.21.1"
-replay-studio = "3fdc6c42e3"
+replay-studio = "aa5ab3a302"
 
 # Plugins
 fabric-loom   = "1.15-SNAPSHOT"
 mod-publish   = "0.8.1"
-shadow        = "8.3.5"
+shadow        = "9.3.1"
 explosion     = "0.3.1"
 
 [libraries]

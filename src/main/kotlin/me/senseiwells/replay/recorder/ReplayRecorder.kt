@@ -402,6 +402,9 @@ abstract class ReplayRecorder(
             if (payload.type().id.namespace == "distant_horizons") {
                 return false
             }
+            if (payload.type().id.namespace == "xaeroworldmap" || payload.type().id.namespace == "xaerominimap") {
+                return false
+            }
         }
         return true
     }
