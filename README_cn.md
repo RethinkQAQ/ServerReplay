@@ -1,3 +1,9 @@
+### Changes of the fork
+
+- 将 flashback 录制功能向后支持至 1.21
+- 删除了下载和 voice chat 录制功能, 我不需要
+- 修复了 ZipOutStream 的 bug [#93](https://github.com/senseiwells/ServerReplay/issues/93)
+
 # <img src="./src/main/resources/assets/server-replay/icon.png" align="center" width="64px"/> Server Replay
 
 [English](./README.md) | **中文**
