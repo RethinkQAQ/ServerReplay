@@ -24,6 +24,7 @@ import net.minecraft.network.protocol.game.*
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.phys.Vec2
+import net.minecraft.world.phys.Vec3
 import java.io.InputStream
 import java.nio.file.FileSystems
 import java.nio.file.Path
@@ -154,16 +155,18 @@ class FlashbackReader(
         if (packet is ClientboundRespawnPacket) {
             this.respawned = true
         }
-//        if (packet is ClientboundEntityPositionSyncPacket && packet.id == this.player) {
-//            val position = packet.values.position
-//            this.updateChunkCacheCenter(position.x, position.y, position.z, consumer)
-//            val teleport = ClientboundPlayerPositionPacket(-1, packet.values, setOf())
-//            consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, teleport, this.tickAsDuration))
-//            if (this.respawned) {
-//                this.respawned = false
-//                this.viewer.markForTeleportation()
-//            }
-//        }
+        if (packet is ClientboundTeleportEntityPacket && packet.id == this.player) {
+            val position = Vec3(packet.x, packet.y, packet.z)
+            val yRot = (packet.getyRot().toInt() and 0xFF) * 360f / 256.0f
+            val xRot = (packet.getxRot().toInt() and 0xFF) * 360f / 256.0f
+            this.updateChunkCacheCenter(position.x, position.y, position.z, consumer)
+            val teleport = ClientboundPlayerPositionPacket(position.x, position.y, position.z, yRot, xRot, setOf(), -1)
+            consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, teleport, this.tickAsDuration))
+            if (this.respawned) {
+                this.respawned = false
+                this.viewer.markForTeleportation()
+            }
+        }
 
         consumer.invoke(ReplayPacketData(ConnectionProtocol.PLAY, packet, this.tickAsDuration))
     }

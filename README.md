@@ -1,3 +1,9 @@
+### Changes of the fork
+
+- backport the feature of flashback recording to 1.21
+- remove the download feature and the voice chat recording, because I don't need them
+- fix the bug of ZipOutputStream [#93](https://github.com/senseiwells/ServerReplay/issues/93)
+
 # <img src="./src/main/resources/assets/server-replay/icon.png" align="center" width="64px"/> Server Replay
 
 **English** | [中文](./README_cn.md)
